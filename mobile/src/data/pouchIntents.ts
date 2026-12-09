@@ -69,7 +69,7 @@ function isAirportQuestion(text: string): boolean {
   return subject.test(text) && timing.test(text);
 }
 
-// ── 지출 ─────────────────────────────────────────────
+// 지출
 
 const DOLLARS: CurrencyCode[] = ["USD", "AUD", "CAD", "NZD", "SGD", "HKD", "TWD"];
 
@@ -174,7 +174,7 @@ function cleanTitle(raw: string) {
   return title.slice(0, 60).trim();
 }
 
-// ── 준비물 ─────────────────────────────────────────────
+// 준비물
 
 const NOT_PACKED = /(?:안|못)\s?챙|빼먹|빠뜨|두고\s?왔|깜빡|\bnot\b|forgot|忘れ/i;
 const PACKED = /챙겼|챙김|넣었|쌌어|쌌음|쌌다|\bpacked\b|\bgot\b|入れた|持った/i;

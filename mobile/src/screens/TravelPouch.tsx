@@ -397,7 +397,7 @@ function stayFor(reservations: Reservation[], now: Date) {
 
 const addDay = (date: string) => new Date(Date.parse(`${date}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
 
-// ── 답 카드 ─────────────────────────────────────────────
+// 답 카드
 
 function Reply({ entry, props, today, markUndone, fill, replace }: { entry: PouchEntry; props: Props; today: string; markUndone: () => void; fill: (text: string) => void; replace: (reply: PouchReply) => void }) {
   const { t } = useI18n();
@@ -871,7 +871,7 @@ function ReceiptLine({ category, title, amount }: { category: TripExpense["categ
   );
 }
 
-// ── 바탕 조각 ─────────────────────────────────────────────
+// 바탕 조각
 
 /** 답 카드 틀. 얇은 검은 테두리에 반쯤 비치는 흰 바탕. reply는 왼쪽에 붙는 답, wide는 한 줄 전체, half는 둘이 나란히. */
 function Card({ children, onPress, label, fit = "reply" }: { children: ReactNode; onPress?: () => void; label?: string; fit?: "reply" | "wide" | "half" }) {
