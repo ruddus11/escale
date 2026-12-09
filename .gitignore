@@ -9,3 +9,16 @@ coverage/
 .vercel/
 .worktrees/
 .kitsch-build/
+
+# local AI tool config
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+.cursor/
+.codex/
+.gemini/
+.superpowers/
+.cursorrules
+.windsurfrules
+copilot-instructions.md
