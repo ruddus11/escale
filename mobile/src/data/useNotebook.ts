@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createSerializer } from "./serialize";
 import { notebookRepository } from "./sqlite";
 import type { NotebookData } from "./model";
 import type { Key } from "../i18n/strings";
@@ -9,7 +10,9 @@ export function useNotebook() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<Key | "">("");
   const current = useRef(data);
-  const busy = useRef(false);
+  // 저장 요청은 거부하지 않고 순서대로 처리한다. update는 자기 차례에 최신 수첩을 받아 실행된다.
+  const [serialize] = useState(createSerializer);
+  const pending = useRef(0);
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -30,22 +33,24 @@ export function useNotebook() {
     update: (value: NotebookData) => NotebookData,
     recovery?: NotebookData,
   ) {
-    if (busy.current || (!current.current && !recovery))
-      throw new KeyedError("common.tryLater");
-    busy.current = true;
+    pending.current++;
     setSaving(true);
     try {
-      const next = recovery ?? update(current.current!);
-      await notebookRepository.save(next);
-      current.current = next;
-      setData(next);
-      setError("");
-    } catch (e) {
-      setError("store.saveFailed");
-      throw e;
+      await serialize(async () => {
+        if (!current.current && !recovery) throw new KeyedError("common.tryLater");
+        try {
+          const next = recovery ?? update(current.current!);
+          await notebookRepository.save(next);
+          current.current = next;
+          setData(next);
+          setError("");
+        } catch (e) {
+          setError("store.saveFailed");
+          throw e;
+        }
+      });
     } finally {
-      busy.current = false;
-      setSaving(false);
+      if (--pending.current === 0) setSaving(false);
     }
   }
   return { data, loading, saving, error, load, commit };
