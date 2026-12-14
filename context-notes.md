@@ -19,3 +19,11 @@
 - `src/theme/appTheme.test.ts`의 "matches the mobile brand colors"는 `mobile/src/theme/tokens.ts`에서 `const cream = "..."` 같은 소스 문자열을 찾는다.
 - 모바일 토큰은 `mono`·`diary`·`stickerTone` 구조로 개편되어 그 문자열이 없다. 크림 `#F6F3EC`는 `stickerTone.paper`와 `mapAttribution.plate`에만 남아 있다.
 - 웹 `appTheme.ts` 주석은 모바일의 cream·ink·gray와 같은 값이어야 한다고 적고 있지만, 모바일이 새 팔레트를 쓴다면 웹 쪽이 낡은 것일 수도 있다. 제품 결정이 필요하다.
+
+## 2026-12-14 저장 직렬화 (코드 검토 1번 항목)
+- 문제는 `useNotebook.commit`이 저장 중 다른 요청을 `common.tryLater`로 거부한 것이다.
+- 해결은 `src/data/serialize.ts`의 `createSerializer`로 요청을 순서대로 실행하는 것이다. 거부 대신 큐에 넣는다.
+- `update` 콜백은 자기 차례에 최신 수첩을 받는다. `applyRemoteNotebook`의 "저장 직전 최신 값과 비교" 가정이 그대로 유지된다.
+- 앞 요청이 실패해도 뒤 요청은 실행되고, 실패는 그 요청을 부른 쪽에만 전달된다.
+- `saving`은 대기 중인 요청이 모두 끝나야 false가 된다.
+- 훅 자체의 테스트는 못 만들었다. mobile 테스트 환경이 node이고 React 렌더러가 없다. 순서 보장은 `tests/serialize.test.ts`로 검증했고, 훅 연결은 코드 검토와 타입 검사로만 확인했다.
